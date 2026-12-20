@@ -1,0 +1,11 @@
+# Imported assets are hashed byte-for-byte; never perform CRLF conversion on them.
+/.github/skills/** -text
+/.github/agents/** -text
+/.github/instructions/** -text
+/.github/prompts/** -text
+/.claude/skills/** -text
+/.claude/agents/** -text
+/.claude/rules/** -text
+/docs/ai/licenses/** -text
+/.ai/** text eol=lf
+/scripts/ai/** text eol=lf

@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "matt",
+      "url": "https://github.com/mattpocock/skills.git",
+      "revision": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "skills": "matt-plugin"
+    },
+    {
+      "id": "awesome",
+      "url": "https://github.com/github/awesome-copilot.git",
+      "revision": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b",
+      "skills": [
+        "git-commit",
+        "security-review",
+        "secret-scanning",
+        "test-gap-audit",
+        "documentation-writer",
+        "architecture-blueprint-generator",
+        "folder-structure-blueprint-generator",
+        "editorconfig",
+        "refactor-method-complexity-reduce",
+        "suggest-awesome-github-copilot-agents",
+        "suggest-awesome-github-copilot-instructions",
+        "suggest-awesome-github-copilot-skills",
+        "agent-supply-chain",
+        "agent-skill-stack",
+        "create-agentsmd",
+        "code-exemplars-blueprint-generator"
+      ],
+      "instructions": [
+        "agent-skills.instructions.md",
+        "agents.instructions.md",
+        "markdown.instructions.md"
+      ],
+      "agents": [
+        {
+          "file": "debug.agent.md",
+          "slug": "debug",
+          "copilotTools": [
+            "read",
+            "search",
+            "edit",
+            "execute"
+          ],
+          "claudeTools": [
+            "Read",
+            "Grep",
+            "Glob",
+            "Edit",
+            "Write",
+            "Bash"
+          ]
+        },
+        {
+          "file": "principal-software-engineer.agent.md",
+          "slug": "principal-software-engineer",
+          "copilotTools": [
+            "read",
+            "search",
+            "edit",
+            "execute"
+          ],
+          "claudeTools": [
+            "Read",
+            "Grep",
+            "Glob",
+            "Edit",
+            "Write",
+            "Bash"
+          ]
+        },
+        {
+          "file": "se-security-reviewer.agent.md",
+          "slug": "security-reviewer",
+          "copilotTools": [
+            "read",
+            "search"
+          ],
+          "claudeTools": [
+            "Read",
+            "Grep",
+            "Glob"
+          ]
+        },
+        {
+          "file": "se-system-architecture-reviewer.agent.md",
+          "slug": "architecture-reviewer",
+          "copilotTools": [
+            "read",
+            "search"
+          ],
+          "claudeTools": [
+            "Read",
+            "Grep",
+            "Glob"
+          ]
+        },
+        {
+          "file": "qa-subagent.agent.md",
+          "slug": "qa",
+          "copilotTools": [
+            "read",
+            "search",
+            "execute"
+          ],
+          "claudeTools": [
+            "Read",
+            "Grep",
+            "Glob",
+            "Bash"
+          ]
+        },
+        {
+          "file": "adr-generator.agent.md",
+          "slug": "adr-generator",
+          "copilotTools": [
+            "read",
+            "search",
+            "edit"
+          ],
+          "claudeTools": [
+            "Read",
+            "Grep",
+            "Glob",
+            "Edit",
+            "Write"
+          ]
+        },
+        {
+          "file": "atlassian-requirements-to-jira.agent.md",
+          "slug": "atlassian-requirements-to-jira",
+          "copilotTools": [
+            "read",
+            "search",
+            "atlassian/*"
+          ],
+          "claudeTools": []
+        }
+      ]
+    },
+    {
+      "id": "typescript",
+      "url": "https://github.com/microsoft/typescript-skills.git",
+      "revision": "35428d815ecb88e60da545d15167c03a9a84d2fd",
+      "skills": "typescript-plugin"
+    }
+  ]
+}

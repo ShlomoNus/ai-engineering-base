@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "node scripts/ai/quality.mts --hook",
+        "powershell": "node scripts/ai/quality.mts --hook",
+        "cwd": ".",
+        "timeoutSec": 120
+      }
+    ]
+  }
+}

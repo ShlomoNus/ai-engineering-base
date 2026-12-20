@@ -1,0 +1,20 @@
+{
+  "name": "ai-engineering-base",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "ai:plan": "node scripts/ai/manage.mts plan",
+    "ai:apply": "node scripts/ai/manage.mts apply",
+    "ai:verify": "node scripts/ai/manage.mts verify",
+    "ai:sync": "node scripts/ai/manage.mts sync",
+    "ai:test": "node --test scripts/ai/manage.test.mts",
+    "ai:quality": "node scripts/ai/quality.mts",
+    "ai:install": "node scripts/ai/manage.mts install",
+    "ai:discard": "node scripts/ai/manage.mts discard"
+  }
+}
