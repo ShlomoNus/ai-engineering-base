@@ -1,0 +1,46 @@
+{
+  "allowlist": [
+    {
+      "path": ".ai/skills/security-review/references/secret-patterns.md",
+      "line": 161,
+      "rule": "AWS access key",
+      "sha256": "1a5d44a2dca19669d72edf4c4f1c27c4c1ca4b4408fbb17f6ce4ad452d78ddb3",
+      "reason": "Synthetic example in the pinned upstream security-review skill."
+    },
+    {
+      "path": ".github/skills/security-review/references/secret-patterns.md",
+      "line": 161,
+      "rule": "AWS access key",
+      "sha256": "1a5d44a2dca19669d72edf4c4f1c27c4c1ca4b4408fbb17f6ce4ad452d78ddb3",
+      "reason": "Generated copy of the upstream synthetic example."
+    },
+    {
+      "path": ".claude/skills/security-review/references/secret-patterns.md",
+      "line": 161,
+      "rule": "AWS access key",
+      "sha256": "1a5d44a2dca19669d72edf4c4f1c27c4c1ca4b4408fbb17f6ce4ad452d78ddb3",
+      "reason": "Generated copy of the upstream synthetic example."
+    },
+    {
+      "path": ".ai/skills/security-review/references/vuln-categories.md",
+      "line": 174,
+      "rule": "private key",
+      "sha256": "8bcac7908eb950419537b91e19adc83ce2c9cbfdacf4f81157fdadfec11f7017",
+      "reason": "Illustrative key header in the pinned upstream security-review skill."
+    },
+    {
+      "path": ".github/skills/security-review/references/vuln-categories.md",
+      "line": 174,
+      "rule": "private key",
+      "sha256": "8bcac7908eb950419537b91e19adc83ce2c9cbfdacf4f81157fdadfec11f7017",
+      "reason": "Generated copy of the upstream illustrative key header."
+    },
+    {
+      "path": ".claude/skills/security-review/references/vuln-categories.md",
+      "line": 174,
+      "rule": "private key",
+      "sha256": "8bcac7908eb950419537b91e19adc83ce2c9cbfdacf4f81157fdadfec11f7017",
+      "reason": "Generated copy of the upstream illustrative key header."
+    }
+  ]
+}

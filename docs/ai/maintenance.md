@@ -5,11 +5,11 @@
 | Purpose | Canonical | Claude |
 | --- | --- | --- |
 | Shared project guidance | AGENTS.md | CLAUDE.md imports AGENTS.md |
-| Skills | .github/skills/ | .claude/skills/ (generated) |
-| Specialists | .github/agents/*.agent.md | .claude/agents/*.md (generated) |
-| Scoped conventions | .github/instructions/*.instructions.md | .claude/rules/*.md (generated) |
-| Explicit prompts | .github/prompts/*.prompt.md | .claude/skills/<prompt>/SKILL.md (generated) |
-| Hooks | .github/hooks/*.json | .claude/settings.json (separate adapter) |
+| Skills | .ai/skills/ | .github/skills/ and .claude/skills/ (generated) |
+| Specialists | .ai/agents/*.agent.md | .github/agents/ and .claude/agents/ (generated) |
+| Scoped conventions | .ai/instructions/*.instructions.md | .github/instructions/ and .claude/rules/ (generated) |
+| Explicit prompts | .ai/prompts/*.prompt.md | .github/prompts/ and .claude/skills/<prompt>/SKILL.md (generated) |
+| Hooks | scripts/ai/ | .github/hooks/*.json and .claude/settings.json (separate adapters) |
 | Jira MCP | .vscode/mcp.json | .mcp.json |
 | Source selection | .ai/catalog.json | compatibility mapping included |
 | Import provenance | .ai/upstreams.lock.json | .ai/claude.lock.json |
@@ -18,7 +18,7 @@ Claude generated copies are ordinary version-controlled files (not symlinks); th
 
 Keep imported upstream files pristine; put project-specific guidance in AGENTS.md or a separate local canonical instruction/skill. If you fork a vendor resource intentionally, first remove its mapping from the catalog and take explicit ownership after reviewing the managed-lock changes; do not simply edit the lock to mask drift. Do not edit generated views independently.
 
-For a new local .github skill, instruction, agent or prompt:
+For a new local .ai skill, instruction, agent or prompt:
 ```bash
 node scripts/ai/manage.mts sync
 # review plan.json and payload
@@ -45,7 +45,7 @@ The catalog identifies the three repositories and the relevant Awesome Copilot a
 
 ## Existing repository merge guide
 
-The installer never overwrites existing AGENTS.md, CLAUDE.md, copilot-instructions.md, MCP/settings files or Matt issue/domain/triage configuration with different contents. Review the preserved list at install/apply. Compare the originals in the base checkout and merge the needed shared guidance, including the Agent skills subsection. If you already have CLAUDE.md, ensure it imports AGENTS.md or otherwise loads the shared advice without duplication. Merge only the quality hook and authorized MCP server you actually want; do not overwrite existing permissions or server settings.
+The installer never overwrites existing AGENTS.md, CLAUDE.md, copilot-instructions.md, MCP/settings files, secret allowlist or Matt issue/domain/triage configuration with different contents. Review the preserved list at install/apply. Compare the originals in the base checkout and merge the needed shared guidance, including the Agent skills subsection. If you already have CLAUDE.md, ensure it imports AGENTS.md or otherwise loads the shared advice without duplication. Merge only the quality hook and authorized MCP server you actually want; do not overwrite existing permissions or server settings.
 
 If a managed resource conflicts, stop. Move your custom content to a distinct non-colliding name or manually reconcile it with the original. Don't automatically overwrite. Add `.ai-stage/` and local credentials/settings to your existing Git ignore rules. Merge the template .gitattributes rules when you already have that file: the exact imported bytes must survive Windows Git checkout without CRLF conversion.
 
@@ -63,7 +63,7 @@ Official setup: https://support.atlassian.com/atlassian-ai-gateway/docs/get-star
 
 ## Hooks and quality
 
-The bundled hooks are original cross-platform Node-based advisory checks, using patterns informed by Awesome Copilot's secrets-scanner hook. Copilot uses sessionEnd, and Claude uses Stop. They check Git whitespace, selected high-confidence secret patterns in staged/unstaged changes and small untracked text files, without logging secret values or invoking external scanners. They do not block sessions or guarantee no secrets exist. They do not auto-format, commit, push, upload, install or modify source code.
+The bundled Node-based quality hooks check Git whitespace and invoke the shared secret scanner. Copilot uses `sessionEnd`, and the prepared Claude Code configuration uses `Stop`. Both are advisory: findings or scan errors do not block sessions. Neither hook auto-formats, commits, pushes, uploads or installs anything.
 
 Automated app scripts are intentionally **not** enabled by default because this template is not yet a real project. Review the actual scripts and then configure .ai/quality.json, e.g.:
 
@@ -76,7 +76,84 @@ Automated app scripts are intentionally **not** enabled by default because this 
 
 Include only commands that exist, finish quickly, are non-interactive and do not perform unrelated mutations. The hook suppresses raw script output; run a failing command manually to investigate. The manual command `node scripts/ai/quality.mts` returns nonzero on failures; a hook reports findings without blocking. For a strict quality gate, use normal CI and a dedicated secret scanner. Never substitute this advisory check for organization security controls.
 
-The included GitHub workflow verifies generated files and runs unit tests when AI configuration changes. It uses standard checkout/setup-node actions; review your organization's approved action revisions. Its permissions are read-only.
+The included GitHub workflow verifies generated files, runs unit tests, and scans the working tree when AI configuration changes. It uses standard checkout/setup-node actions; review your organization's approved action revisions. Its permissions are read-only.
+
+## Secret scanning
+
+The scanner in `scripts/ai/secrets.mts` is the single detection implementation for manual scans, the quality hooks and Git hooks. It adapts selected patterns from [Awesome Copilot's Secrets Scanner](https://github.com/github/awesome-copilot/tree/ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b/hooks/secrets-scanner), pinned at commit `ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b`; its MIT notice is in [awesome-LICENSE](licenses/awesome-LICENSE). It also retains the original quality check's patterns. Unlike the upstream script, it does not emit or save matched values or excerpts. Output contains rule names only, not paths or line numbers. Inspect suspected files privately.
+
+### Manual and CI scans
+
+With Node 24+, pnpm and Git installed:
+
+```bash
+pnpm security:scan
+pnpm security:scan --all
+```
+
+The default scans staged file versions plus changed and non-ignored untracked working-tree files. `--all` scans tracked and non-ignored untracked working-tree files, including unchanged files; it is suitable for a checked-out CI workspace. Both read local files only. Exit codes are `0` for no findings, `1` for findings, and `2` for scan/configuration errors. CI should treat both nonzero codes as failure. For example:
+
+```bash
+node scripts/ai/security-scan.mts --all
+```
+
+An existing-project installation leaves its `package.json` untouched. Use the Node command above, or add the template's `security:scan` and `security:install-hooks` scripts after review.
+
+### Opt in to Git protection
+
+From the repository root:
+
+```bash
+pnpm security:install-hooks
+```
+
+Or, without package aliases: `node scripts/ai/install-git-hooks.mts`. The installer creates only `pre-commit` and `pre-push` in the default Git hooks directory. It does not change `core.hooksPath` and refuses to proceed if that setting or either hook already exists. If installation fails partway, inspect the hook directory before retrying. No Git hook is activated by the base AI installer itself.
+
+When hooks already exist, keep them and integrate the commands into your existing hook manager or scripts after review:
+
+```sh
+# In pre-commit, propagate any nonzero result:
+node scripts/ai/security-scan.mts --staged || exit $?
+
+# In pre-push, preserve Git's stdin and propagate any nonzero result:
+node scripts/ai/security-scan.mts --pre-push || exit $?
+```
+
+If another pre-push hook also consumes stdin, capture it once securely and supply identical input to both checks; do not log it. Do not use `exec` unless this is the last required check.
+
+Pre-commit inspects added, modified, renamed and type-changed **index** blobs, not unstaged edits. Pre-push reads Git's ref updates and inspects every tree in the newly reachable commit range, including intermediate commits whose contents were later removed. New remote refs scan all locally reachable history; deletions do not scan. This can be slow and can expose old findings. A missing remote object, non-commit ref, submodule or other scan error blocks the operation. For each pushed ref, the allowlist from its pushed tip applies to that ref's scanned history. Uncommitted allowlist edits cannot bypass a push.
+
+### Controlled false-positive exceptions
+
+`.ai/security.json` has an `allowlist` array. Every exception requires the exact repository-relative `/`-separated `path`, 1-based `line`, scanner `rule`, lowercase SHA-256 of the exact matched value, and a nonempty `reason`. For AWS secret-key and Azure client-secret assignments, hash only the captured credential value; for other rules hash the entire match. Compute the hash locally from the exact UTF-8 bytes without a trailing newline; do not put real credentials in shell history, logs or the allowlist. Hashes of low-entropy values can themselves disclose information through guessing. Review exceptions as security-sensitive policy changes.
+
+```json
+{
+  "allowlist": [
+    {
+      "path": "docs/example.txt",
+      "line": 1,
+      "rule": "GitHub token",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "Reviewed synthetic example; replace this illustrative digest."
+    }
+  ]
+}
+```
+
+The committed entries cover reviewed examples in the pinned upstream security-review skill and its generated mirrors. A private-key rule matches the header, not the entire key; an exception for that header could also suppress a real key beginning on the same line. Keep exceptions narrow, re-review them on upstream updates, and avoid using them for real secrets. The index's configuration controls staged scans; working-tree scans use the working-tree configuration. Invalid entries fail the scan rather than being ignored.
+
+If the existing-project installer preserves an existing `.ai/security.json`, review and manually merge any still-applicable template exceptions. The installer does not replace the target's policy.
+
+### Limitations and maintenance
+
+- Detection is pattern-based: unknown formats, encoded, encrypted, split or otherwise obfuscated secrets may be missed, and valid-looking examples can trigger findings. No validity check or exhaustive history audit is performed.
+- Each file/blob and Git command output is limited to 32 MiB, and Git commands time out after 120 seconds. Unreadable files, unsupported non-UTF-8 Git paths, unresolved index entries and submodules fail the scan rather than silently passing. Binary content is searched as UTF-8 text, so arbitrary binary encodings are not reliably covered.
+- Ignored untracked files are not included. Filenames, commit messages, tag messages and external LFS objects are not scanned; only LFS pointer files are. New-ref history scanning can be expensive; remote objects absent locally cause a blocking error.
+- Client hooks and local Git hooks are bypassable, including with `--no-verify`. Use server-side secret scanning and push protection as independent controls. Rotate exposed credentials; an allowlist is not remediation.
+- Node 24+, Git and a POSIX-compatible Git hook shell are required. Windows Git normally supplies its own shell; WSL uses its Linux Node and Git installations. Install dependencies in the environment running Git. Native Windows and individual Copilot/Claude client versions must be verified in their actual environments.
+- The `sessionEnd` and `Stop` adapters are client-specific and remain advisory. The tests exercise the Copilot configuration and its command without proving live Copilot dispatch. Claude Code is not required for installation or tests, and live Claude behavior is unverified. The existing Claude command uses Bash-style `$CLAUDE_PROJECT_DIR` expansion; a PowerShell-only hook environment may require a client-specific adjustment.
+- Upstream assets and mirrors are maintained through `ai:plan`/`ai:sync`; the scanner is an intentionally adapted local implementation, not an automatically overwritten upstream script. Re-review upstream patterns, licensing, allowlist line numbers and synthetic tests when updating the pinned source.
 
 ## Technology profiles
 

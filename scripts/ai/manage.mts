@@ -235,7 +235,7 @@ function verify(root:string) {
   const vendor=getJSON<Lock>(root,UPSTREAM_LOCK);
   const claude=getJSON<Lock>(root,CLAUDE_LOCK);
   const problems:string[]=[];
-  for(const p of ['.github/hooks/ai-quality.json','.claude/settings.json','.ai/quality.json','.mcp.json','.vscode/mcp.json']) {
+  for(const p of ['.github/hooks/ai-quality.json','.claude/settings.json','.ai/quality.json','.ai/security.json','.mcp.json','.vscode/mcp.json']) {
     // Existing repositories may use JSONC in local VS Code config. Validate our own strict
     // JSON locks/configs, not an unrelated preserved editor configuration.
     if(p === '.vscode/mcp.json') continue;
@@ -255,7 +255,7 @@ function install(source:string, target:string) {
   verify(source);
   if(source===target) throw Error('Choose a different target repository');
   const desired:Tree=new Map();
-  const preserve = new Set(['.gitattributes','AGENTS.md','CLAUDE.md','.github/copilot-instructions.md','.claude/settings.json','.mcp.json','.vscode/mcp.json','.ai/quality.json','docs/agents/issue-tracker.md','docs/agents/triage-labels.md','docs/agents/domain.md']);
+  const preserve = new Set(['.gitattributes','AGENTS.md','CLAUDE.md','.github/copilot-instructions.md','.claude/settings.json','.mcp.json','.vscode/mcp.json','.ai/quality.json','.ai/security.json','docs/agents/issue-tracker.md','docs/agents/triage-labels.md','docs/agents/domain.md']);
   const preserved:string[]=[];
   for(const p of ['.github','.claude','.ai','scripts/ai','docs/agents','docs/ai','.gitattributes','AGENTS.md','CLAUDE.md','.mcp.json','.vscode/mcp.json']) {
     for(const [file,b] of walk(source,p)) {

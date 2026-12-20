@@ -12,9 +12,11 @@
     "ai:apply": "node scripts/ai/manage.mts apply",
     "ai:verify": "node scripts/ai/manage.mts verify",
     "ai:sync": "node scripts/ai/manage.mts sync",
-    "ai:test": "node --test scripts/ai/manage.test.mts",
+    "ai:test": "node --test scripts/ai/manage.test.mts scripts/ai/secrets.test.mts",
     "ai:quality": "node scripts/ai/quality.mts",
     "ai:install": "node scripts/ai/manage.mts install",
-    "ai:discard": "node scripts/ai/manage.mts discard"
+    "ai:discard": "node scripts/ai/manage.mts discard",
+    "security:scan": "node scripts/ai/security-scan.mts",
+    "security:install-hooks": "node scripts/ai/install-git-hooks.mts"
   }
 }

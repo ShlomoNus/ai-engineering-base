@@ -7,10 +7,12 @@ on:
       - '.github/skills/**'
       - '.github/agents/**'
       - '.github/instructions/**'
+      - '.github/hooks/**'
       - '.claude/**'
       - 'scripts/ai/**'
       - 'AGENTS.md'
       - 'CLAUDE.md'
+      - 'package.json'
       - '.github/workflows/ai-configuration.yml'
 permissions:
   contents: read
@@ -23,4 +25,5 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/ai/manage.mts verify
-      - run: node --test scripts/ai/manage.test.mts
+      - run: node --test scripts/ai/manage.test.mts scripts/ai/secrets.test.mts
+      - run: node scripts/ai/security-scan.mts --all

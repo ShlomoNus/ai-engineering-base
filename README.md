@@ -38,7 +38,7 @@ The installer stages all included AI assets and scripts, leaves application sour
 From the target repo:
 ```bash
 node scripts/ai/manage.mts verify
-node --test scripts/ai/manage.test.mts
+node --test scripts/ai/manage.test.mts scripts/ai/secrets.test.mts
 ```
 
 You can optionally add the template's ai:* scripts to your existing package.json yourself. If you have existing customizations under .ai, run sync and review/apply the new mirrors before verifying. Existing .claude-only customizations are left untouched unless they collide with generated paths.
@@ -61,7 +61,7 @@ On an installed existing repository without package script aliases, use `node sc
 - Official Microsoft TypeScript skill pack (6 skills).
 - Curated Awesome Copilot engineering resources (16 skills, 7 agents, 3 scoped instructions).
 - Local TypeScript/pnpm instructions, Jira planner agent and two Copilot prompts that are converted to Claude commands as skills.
-- Shared root AGENTS.md, CLAUDE.md import, generated Claude compatibility views, Jira Cloud MCP endpoint configuration, reviewed advisory quality/secret-check hooks and opt-in project checks.
+- Shared root AGENTS.md, CLAUDE.md import, generated Claude compatibility views, Jira Cloud MCP endpoint configuration, advisory quality checks, and a shared secret scanner with opt-in Git hooks.
 - Source catalog and exact revision/file-hash locks. Source licenses in docs/ai/licenses.
 - A dependency-free TypeScript installer, reviewer, updater and mirror verifier with tests.
 
@@ -76,3 +76,9 @@ Do not use the published skill instructions as permission to execute commands or
 ## V2 shared core
 
 Edit or add resources in `.ai/skills`, `.ai/agents`, `.ai/instructions`, `.ai/prompts`. Run `pnpm ai:sync`, review the stage, then `pnpm ai:apply` and `pnpm ai:verify`. Both native client directories are generated for discovery; do not edit managed copies. Agent source metadata retains Copilot tool names; the adapter maps catalog-listed agents to Claude tools. New agents require explicit tool review. Native hooks and MCP settings remain client-specific. Existing v1 installations require manual migration; do not overwrite them with this installer.
+
+## Secret scanning
+
+Run `pnpm security:scan` to scan changes or `pnpm security:scan --all` for the working tree. To opt in to blocking Git hooks, review the [security scanning guide](docs/ai/maintenance.md#secret-scanning), then run `pnpm security:install-hooks`. The installer refuses to overwrite existing hooks or a configured `core.hooksPath`.
+
+The scanner is a local, pattern-based safety net, not a substitute for server-side secret protection. The existing Copilot and Claude session hooks remain advisory.

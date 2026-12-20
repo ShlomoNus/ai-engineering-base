@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { stage, apply, safe, sha, generatedClaude, install, verify, sync } from './manage.mts';
-import { scanText } from './quality.mts';
+import { scanText } from './secrets.mts';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 function fixture(fn:(dir:string)=>void) {
@@ -67,10 +67,13 @@ test('Claude rule scope, prompt and skill permissions are translated',()=>{
 test('existing project installer preserves AGENTS.md and package.json',()=>fixture(dir=>{
   writeFileSync(join(dir,'AGENTS.md'),'existing rules');
   writeFileSync(join(dir,'package.json'),'{"name":"existing"}');
+  mkdirSync(join(dir,'.ai'));
+  writeFileSync(join(dir,'.ai/security.json'),'{"allowlist":[]}');
   install(root,dir);
   apply(dir);
   assert.equal(readFileSync(join(dir,'AGENTS.md'),'utf8'),'existing rules');
   assert.equal(readFileSync(join(dir,'package.json'),'utf8'),'{"name":"existing"}');
+  assert.equal(readFileSync(join(dir,'.ai/security.json'),'utf8'),'{"allowlist":[]}');
   verify(dir);
   assert.ok(existsSync(join(dir,'.github/skills/tdd/SKILL.md')));
   assert.ok(existsSync(join(dir,'.claude/skills/tdd/SKILL.md')));
@@ -94,6 +97,7 @@ test('quality manual check fails on staged potential secret; hook is advisory an
     mkdirSync(join(dir,'scripts/ai'),{recursive:true});
     mkdirSync(join(dir,'.ai'));
     writeFileSync(join(dir,'scripts/ai/quality.mts'),readFileSync(join(root,'scripts/ai/quality.mts')));
+    writeFileSync(join(dir,'scripts/ai/secrets.mts'),readFileSync(join(root,'scripts/ai/secrets.mts')));
     writeFileSync(join(dir,'.ai/quality.json'),'{"runProjectScriptsOnHook":false,"scripts":[]}');
     assert.equal(spawnSync('git',['init','-q',dir]).status,0);
     const fake='gh'+'p_'+'a'.repeat(36);

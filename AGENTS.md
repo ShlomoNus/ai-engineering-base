@@ -23,3 +23,5 @@ Use the Microsoft TypeScript skills for language/toolchain problems; use Awesome
 ## AI configuration
 
 The canonical customizations live under .ai/. AGENTS.md is cross-agent guidance. CLAUDE.md imports it; the .claude/skills, .claude/agents and .claude/rules files are generated compatibility views. Do not edit generated views independently. See docs/ai/maintenance.md.
+
+After significant changes to architecture, resources, commands, integrations, security, or validation, update [docs/ai/CHAT-CONTEXT.md](docs/ai/CHAT-CONTEXT.md) with the current status, revision, date, verification results, and limitations; exclude secrets.
